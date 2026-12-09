@@ -10,9 +10,9 @@ El esquema de esta rama incorpora `Proveedor` (baja lógica) y `EventoProveedor`
 |---|---|---|
 | `Proveedor` | Nombre, contacto, observaciones, `activo`, fechas; eventos e ingresos | La desactivación es lógica. |
 | `EventoProveedor` | Proveedor, tipo, motivo, valores anteriores/nuevos, actor y fecha | Índice por proveedor y fecha. |
-| `Ingreso` | Proveedor, fechas de compra y recepción, estado, comprobante, clave y huella de confirmación; líneas, gastos y partidas | `claveOperacion` única; índices por proveedor y estado. |
+| `Ingreso` | Proveedor, fecha de compra, fecha esperada y fecha real de recepción opcional hasta confirmar; estado, comprobante, clave y huella; líneas, gastos y partidas | `claveOperacion` única; índices por proveedor y estado. `20261208_pedido_fecha_esperada` respalda históricos con la fecha de recepción; se aplicó solo en Neon de prueba, no en producción. |
 | `GastoAdicionalCompra` | Ingreso, concepto, importe y `activo` | Importe no negativo en SQL. |
-| `LineaIngreso` | Ingreso, variante, cantidad, costo unitario y `activo` | Variante única por ingreso; cantidad positiva. |
+| `LineaIngreso` | Ingreso, variante, cantidad apta, cantidad esperada, cantidad fallada, costo unitario y `activo` | Variante única por ingreso; cantidades no negativas. `20261208_recepcion_cantidad_esperada` se aplicó solo en Neon de prueba. `20261208_recepcion_unidades_falladas` se aplicó solo en Neon de prueba el 2026-12-08; Prisma confirmó 22 migraciones al día. Falladas no suman stock ni importe de mercadería. No se aplicó en producción. |
 | `PartidaInventario` | Variante, ingreso opcional, origen, cantidad original, costo unitario opcional, fecha de recepción y confirmación | Orden FIFO indexado; costo `null` significa desconocido. |
 | `MovimientoInventario` | Variante, partida e ingreso opcionales, tipo, cantidad firmada, motivo, actor y fecha | Índices por variante, partida e ingreso. |
 | `AsignacionPartida` | Partida, variante, detalle de orden, reserva, cantidad, estado, costo e importes al pago, fechas | Cantidad positiva, estados permitidos e índices por variante, partida, reserva y detalle. |
