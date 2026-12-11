@@ -81,6 +81,7 @@ Como administrador, quiero distinguir rápidamente Ingresos, Historial e Informe
 - Un drop puede finalizar con stock remanente; ese stock no se elimina ni se oculta de categorías por el solo cierre.
 - Un producto ya asociado a un drop retirado debe poder editar otros datos sin exigir reasignación.
 - Una cantidad recibida inferior o superior a la esperada debe quedar claramente señalada antes de confirmar.
+- Si llegan más unidades que las encargadas, el excedente físico debe quedar visible en la revisión y en el detalle confirmado, sin incorporarse al stock ni al costo; su resolución con el proveedor sucede fuera de la aplicación.
 - Una línea puede registrar cero unidades recibidas para dejar constancia de un faltante completo; no se confirma un ingreso si todas sus líneas tienen cero unidades recibidas. El sistema explica qué debe corregirse.
 - El newsletter conserva su función y su comportamiento de error y éxito al cambiar su ubicación.
 
@@ -105,6 +106,7 @@ Como administrador, quiero distinguir rápidamente Ingresos, Historial e Informe
 - **FR-015**: Los faltantes se corrigen durante la revisión previa a confirmar; las gestiones posteriores sobre partidas ya confirmadas MUST quedar visualmente separadas y conservar sus límites actuales. Las unidades falladas detectadas al recibir se registran para devolver sin entrar al stock.
 - **FR-016**: Durante la revisión de llegada, la administración MUST registrar por variante unidades llegadas y unidades falladas para devolver, mostrar el faltante respecto del pedido y calcular unidades aptas como llegadas menos falladas. Las falladas no ingresan al stock.
 - **FR-017**: El importe de mercadería MUST calcularse solo con las unidades aptas. La confirmación MUST conservar encargadas, llegadas, falladas y aptas en el detalle sin crear movimientos de inventario para las falladas.
+- **FR-018 (aprobada el 2026-12-11)**: La administración MUST conservar la cantidad total llegada y mostrar explícitamente el excedente sobre la cantidad encargada antes y después de confirmar. Solo las unidades aptas hasta el límite encargado MUST ingresar al stock y al importe de mercadería; las unidades aptas que superen ese límite no generan partida ni movimiento. No se implementa una decisión posterior con el proveedor dentro de la aplicación.
 
 ### Key Entities
 
@@ -127,7 +129,7 @@ Como administrador, quiero distinguir rápidamente Ingresos, Historial e Informe
 
 ## Assumptions
 
-- La nueva comparación esperada/recibida no crea por sí sola órdenes de compra ni seguimiento de cantidades pendientes; registra la diferencia en el ingreso. Confirmado por el usuario el 2026-12-08.
+- La nueva comparación esperada/recibida no crea por sí sola órdenes de compra ni seguimiento de cantidades pendientes; registra la diferencia en el ingreso. Confirmado por el usuario el 2026-12-08. La aclaración del 2026-12-11 exige conservar y mostrar el excedente físico, pero mantiene fuera de la aplicación su resolución con el proveedor.
 - La edición visual de Compras no cambia fórmulas de costos, precios, márgenes ni reglas de movimientos existentes.
 - Los productos siguen sujetos a las reglas actuales de publicación, visibilidad y stock; el cierre del drop no las sustituye.
 - La spec requiere cambios coordinados en `backend/`, `frontend/` y `docs/estado-actual/`; el plan identificará las rutas y archivos exactos. No se modifica el esquema ni se ejecutan migraciones hasta revisar expresamente la spec y el plan.
