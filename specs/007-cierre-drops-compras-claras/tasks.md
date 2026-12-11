@@ -62,6 +62,7 @@
 - [x] T011 [US3] Ampliar validación, creación, edición, resumen y huella en `backend/src/services/compras.js` y campos permitidos en `backend/src/routes/admin-compras.routes.js`; `cantidad` sigue siendo recibida, `cantidadEsperada` es entera no negativa y, si se omite, equivale a `cantidad`; una línea con cero recibido no crea partida/movimiento y el ingreso completo requiere al menos una unidad recibida.
 - [ ] T012 [US3] Añadir cantidades esperada/recibida y diferencias claras al borrador, revisión y detalle confirmado en `frontend/src/components/AdminCompras.tsx` y `frontend/src/types/compra.ts`; invalidar visualmente revisión previa tras cada cambio, sin alterar confirmación idempotente.
 - [ ] T013 [US3] Ejecutar prueba enfocada y `npm.cmd test` desde `backend/`; ejecutar `npm.cmd run lint` y `npm.cmd run build` desde `frontend/`; validar en base aislada `specs/007-cierre-drops-compras-claras/quickstart.md` y actualizar `docs/estado-actual/02-modelo-de-datos.md` y `docs/estado-actual/06-flujos-de-negocio.md`. No aplicar migración en producción.
+- [ ] T023 [US3, FR-018] Conservar `cantidadLlegada` con migración aditiva nueva y backfill histórico, limitar stock y costo a aptas hasta lo encargado, mostrar excedente antes y después de confirmar, probar huella e idempotencia. Implementación local realizada; integración PostgreSQL pendiente de destino autorizado. No aplicar la migración en un servicio externo sin autorización específica.
 
 **Checkpoint**: US3 se puede demostrar sin el rediseño integral de US4.
 
@@ -118,6 +119,11 @@
 MVP: US1. Después US3, US2 y US4, con comprobación independiente al cerrar cada historia. Esta estrategia no autoriza iniciar implementación: exige primero la aprobación de T001.
 
 ## Log de aclaraciones
+
+L7 (usuario, 2026-12-11): "Que queden pendiente a decision con proveedor". Aclaración posterior: "Queda a revision de mi administrador con el proveedor, pero ya por fuera de la aplicacion. Porque depende de cada proveedor, lo que debe ingresar correctamente es lo solicitado y pagado por eso. El excedente se maneja por fuera, pero quiero que se visualice si entró excdente". La propuesta de FR-018 y la decisión 7 del plan esperan aprobación explícita antes de implementar o modificar el esquema.
+L8 (usuario, 2026-12-11): "listo, acepto". Aprobó expresamente FR-018 y la decisión 7 del plan. Autorizó usar un modelo disponible para el relevamiento; la migración no se aplicará a ningún servicio externo sin autorización específica.
+L9 (usuario, 2026-12-11): Proporcionó la URL de la base de prueba usada el 8/12 para aplicar la migración. Se verificó el destino `ep-ancient-cake-acodnlxr/neondb`, con 22 migraciones aplicadas y únicamente `20261211_recepcion_excedentes` pendiente. `prisma migrate deploy` aplicó esa migración; 11 líneas históricas conservaron `cantidadLlegada = cantidad + cantidadFallada`, la columna quedó no nula y la restricción validada. No se aplicó en producción ni se hicieron pruebas con escrituras de negocio.
+L10 (usuario, 2026-12-11): Aceptó una interrupción breve para el despliegue de tesis. Autorizó commits y push de las ramas; abrirá y fusionará los PRs personalmente. Backend `b10f9a9`; frontend `44bd078` (excedentes) y `6c0a481` (órdenes). La migración de producción permanece pendiente hasta después del merge/despliegue.
 
 L2 (usuario, 2026-12-08): Tiene una fecha esperada, que no me molesta que esté. El tema es que la fecha de recepcion se marca recien cuando llega la mercaderia.
 L3 (usuario, 2026-12-08): El costo unitario ya se conoce y deberia cargarse.
